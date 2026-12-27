@@ -1,0 +1,9 @@
+body { width: 384px; }
+header { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+header strong { flex: 1; font-size: 16px; }
+main { display: grid; gap: 16px; padding: 16px; }
+form { display: grid; gap: 12px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* The actions stay reachable when a long warning makes the popup scroll. */
+.actions { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 -16px -16px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--page); }
+.done { display: grid; gap: 12px; justify-items: start; }
