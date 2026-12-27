@@ -157,9 +157,11 @@ export const removeAll = () => removeWhere(() => true);
 
 export const getSettings = async () => sanitizeSettings(await transact(["kv"], "readonly", (kv) => result(kv.get("settings"))));
 
-export async function saveSettings(settings) {
-  await transact(["kv"], "readwrite", (kv) => {
-    kv.put(sanitizeSettings(settings), "settings");
+/** Same rule as updateApp: two fields changed in a row must both be kept. */
+export async function updateSettings(change) {
+  await transact(["kv"], "readwrite", async (kv) => {
+    const current = await result(kv.get("settings"));
+    kv.put(sanitizeSettings({ ...sanitizeSettings(current), ...change }), "settings");
   });
   changed();
 }

@@ -1,5 +1,6 @@
 // Router and shell. Views are functions: (context, parameter) => Node.
 
+import { startOfDay } from "../lib/dates.js";
 import { agenda } from "../lib/model.js";
 import { getSettings, listApps, onChange } from "../lib/store.js";
 import { h, icon, logo } from "../ui/dom.js";
@@ -22,6 +23,7 @@ const side = document.getElementById("side");
 const main = document.getElementById("main");
 let lastRender = 0;
 let lastHash = null;
+let lastDay = 0;
 
 /** Keeps the cursor, and text being typed, when the data changes under the user. */
 function keepFocus(update) {
@@ -31,7 +33,13 @@ function keepFocus(update) {
   if (!active?.id) return;
   const next = document.getElementById(active.id);
   if (!next || next === active) return;
-  if (typed !== null) next.value = typed;
+  if (typed !== null && next.value !== typed) {
+    next.value = typed;
+    // Do not rely on the browser to send "change" for text set by a script.
+    let saved = false;
+    next.addEventListener("change", () => { saved = true; }, { once: true });
+    next.addEventListener("blur", () => !saved && next.dispatchEvent(new Event("change")), { once: true });
+  }
   next.focus({ preventScroll: true });
 }
 
@@ -54,7 +62,9 @@ async function render() {
     h("a", { class: "button", href: "#nouvelle" }, icon("plus"), "Ajouter"));
 
   const moved = lastHash !== location.hash;
-  keepFocus(() => main.replaceChildren(content));
+  // A half-filled form is not stored anywhere: never replace it.
+  if (moved || route !== "nouvelle") keepFocus(() => main.replaceChildren(content));
+  lastDay = startOfDay(context.now);
   document.title = `${ROUTES[route].label} · PasDeNouvelles`;
   if (moved) {
     if (lastHash !== null) main.focus({ preventScroll: true });
@@ -72,7 +82,7 @@ function refresh() {
 
 addEventListener("hashchange", refresh);
 // A tab left open overnight must show today's follow-ups.
-document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && refresh());
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && startOfDay(Date.now()) !== lastDay && refresh());
 document.addEventListener("keydown", (event) => {
   if (event.key !== "/" || event.target.closest("input, textarea, select")) return;
   const search = document.getElementById("search");

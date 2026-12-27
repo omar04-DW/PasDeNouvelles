@@ -2,7 +2,7 @@ import { toISODate } from "../lib/dates.js";
 import { demoData } from "../lib/demo.js";
 import { appsFromCsv, createBackup, PasswordNeeded, readBackup, toCsv, toIcs } from "../lib/files.js";
 import { agenda } from "../lib/model.js";
-import { allTexts, getSettings, importAll, listApps, removeAll, removeDemo, saveSettings } from "../lib/store.js";
+import { allTexts, getSettings, importAll, listApps, removeAll, removeDemo, updateSettings } from "../lib/store.js";
 import { download, h, plural, toast } from "../ui/dom.js";
 
 const RHYTHM = [
@@ -12,9 +12,6 @@ const RHYTHM = [
   ["Proposer de classer après", "close", "jours ouvrés", 1, 90],
   ["Après un entretien, relancer après", "interview", "jours ouvrés", 1, 60],
 ];
-
-// Settings are read again before each write, in case another tab changed them.
-const save = async (change) => saveSettings({ ...(await getSettings()), ...change });
 
 function exportBlock({ apps, settings, now }) {
   const password = h("input", { id: "backup-password", type: "password", autocomplete: "new-password", placeholder: "Facultatif" });
@@ -92,19 +89,19 @@ function dangerBlock(apps) {
 
 export function settingsView(context) {
   const { settings, apps } = context;
-  const text = (label, name, extra) => h("label", null, label, h("input", { id: `set-${name}`, value: settings[name], maxlength: 80, ...extra, onchange: ({ target }) => save({ [name]: target.value }) }));
+  const text = (label, name, extra) => h("label", null, label, h("input", { id: `set-${name}`, value: settings[name], maxlength: 80, ...extra, onchange: ({ target }) => updateSettings({ [name]: target.value }) }));
   return h("div", { class: "stack-24 narrow" }, h("h1", null, "Réglages"),
     h("section", { class: "card pad stack-16" }, h("h2", null, "Ton profil"),
       h("p", { class: "muted" }, "Sert à signer les messages et à comparer les offres à tes compétences"),
       h("div", { class: "pair" }, text("Prénom", "firstName"), text("Nom", "lastName")),
       text("Téléphone", "phone", { type: "tel" }),
-      h("label", null, "Compétences, ou texte de ton CV", h("textarea", { id: "set-skills", rows: 5, value: settings.skills, placeholder: "Linux, Active Directory, Python, Wireshark", onchange: ({ target }) => save({ skills: target.value }) }))),
+      h("label", null, "Compétences, ou texte de ton CV", h("textarea", { id: "set-skills", rows: 5, value: settings.skills, placeholder: "Linux, Active Directory, Python, Wireshark", onchange: ({ target }) => updateSettings({ skills: target.value }) }))),
     h("section", { class: "card pad stack-16" }, h("h2", null, "Rythme des relances"),
       h("p", { class: "muted" }, "Les week-ends et les jours fériés français ne comptent pas"),
       RHYTHM.map(([label, name, unit, min, max]) => h("label", { class: "number" }, h("span", null, label),
-        h("input", { id: `set-${name}`, type: "number", min, max, value: settings[name], onchange: ({ target }) => target.reportValidity() && save({ [name]: target.value }) }), h("span", null, unit))),
-      h("label", { class: "check" }, h("input", { id: "set-notify", type: "checkbox", checked: settings.notify, onchange: ({ target }) => save({ notify: target.checked }) }), "Me prévenir une fois par jour quand il y a quelqu’un à relancer"),
+        h("input", { id: `set-${name}`, type: "number", min, max, value: settings[name], onchange: ({ target }) => target.reportValidity() && updateSettings({ [name]: target.value }) }), h("span", null, unit))),
+      h("label", { class: "check" }, h("input", { id: "set-notify", type: "checkbox", checked: settings.notify, onchange: ({ target }) => updateSettings({ notify: target.checked }) }), "Me prévenir une fois par jour quand il y a quelqu’un à relancer"),
       h("label", { class: "number" }, h("span", null, "Prévenir à partir de"),
-        h("input", { id: "set-hour", type: "number", min: 0, max: 23, value: settings.hour, onchange: ({ target }) => target.reportValidity() && save({ hour: target.value }) }), h("span", null, "heures"))),
+        h("input", { id: "set-hour", type: "number", min: 0, max: 23, value: settings.hour, onchange: ({ target }) => target.reportValidity() && updateSettings({ hour: target.value }) }), h("span", null, "heures"))),
     exportBlock(context), importBlock(), dangerBlock(apps));
 }

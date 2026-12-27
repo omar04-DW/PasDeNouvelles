@@ -195,6 +195,50 @@ def manual_entry_with_past_date(s):
     expect(page.get_by_role("link", name="Technicien réseau", exact=True)).to_be_visible()
 
 
+def two_settings_changed_together(s):
+    page = s.dashboard("reglages")
+    page.get_by_label("Prénom").wait_for()
+    page.evaluate("""() => {
+      for (const [id, value] of [['set-firstName', 'Alex'], ['set-lastName', 'Martin']]) {
+        const field = document.getElementById(id);
+        field.value = value;
+        field.dispatchEvent(new Event('change'));
+      }
+    }""")
+    page.wait_for_timeout(500)
+    page.reload()
+    expect(page.get_by_label("Nom", exact=True)).to_have_value("Martin")
+    expect(page.get_by_label("Prénom")).to_have_value("Alex")
+
+
+CHANGE_ELSEWHERE = "new BroadcastChannel('pasdenouvelles').postMessage('changed')"
+
+
+def text_typed_during_a_refresh(s):
+    page = s.dashboard("reglages")
+    phone = page.get_by_label("Téléphone")
+    phone.focus()
+    page.keyboard.type("0600000000")
+    phone.evaluate("(node) => { node.dataset.before = 'yes'; }")
+    page.evaluate(CHANGE_ELSEWHERE)
+    expect(phone).not_to_have_attribute("data-before", "yes")
+    expect(phone).to_be_focused()
+    page.keyboard.press("Tab")
+    page.wait_for_timeout(500)
+    page.reload()
+    expect(phone).to_have_value("0600000000")
+
+
+def new_form_survives_a_refresh(s):
+    page = s.dashboard("nouvelle")
+    page.get_by_label("Poste").fill("Technicien support")
+    page.get_by_label("Entreprise").focus()
+    page.evaluate(CHANGE_ELSEWHERE)
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    page.wait_for_timeout(500)
+    expect(page.get_by_label("Poste")).to_have_value("Technicien support")
+
+
 def reminder_once_a_day(s):
     page = s.dashboard("reglages")
     page.get_by_label("Prévenir à partir de").fill("0")
@@ -244,6 +288,7 @@ GROUPS = {
     "capture": [capture_and_save, duplicate_is_found, scam_is_explained, offer_inside_a_web_component, protected_page, markup_stays_text],
     "tracking": [load_examples, follow_up_and_undo, edits_are_saved_and_checked, search_filter_and_board, statistics_are_drawn],
     "data": [load_examples, every_control_has_a_name, encrypted_backup_round_trip, manual_entry_with_past_date, reminder_once_a_day],
+    "typing": [two_settings_changed_together, text_typed_during_a_refresh, new_form_survives_a_refresh],
 }
 
 
