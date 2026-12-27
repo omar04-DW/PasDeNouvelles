@@ -1,0 +1,3 @@
+# Only for the tests, the screenshots and the icons. The extension itself uses no library.
+playwright==1.66.1
+pillow==13.0.0
