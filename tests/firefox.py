@@ -154,7 +154,9 @@ def main() -> int:
         addon = Path(folder, "pasdenouvelles.xpi")
         shutil.copy(package, addon)
         process = subprocess.Popen([program, "-marionette", "-remote-allow-system-access", "-headless", "-no-remote", "-profile", str(profile), "about:blank"],
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                   # Recent versions read this variable instead of the option above.
+                                   env={**os.environ, "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS": "1"})
         firefox = None
         try:
             firefox = Marionette(port)
