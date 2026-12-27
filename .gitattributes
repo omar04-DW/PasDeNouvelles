@@ -1,0 +1,3 @@
+# Same bytes on every system, so the packages are identical wherever they are built.
+* text=auto eol=lf
+*.png binary
