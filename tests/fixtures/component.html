@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Offre dans un composant web</title></head>
+<body>
+<!-- Same traps as a real job site: the offer lives in a shadow root, and the
+     only h1 of the document is the title of a hidden dialog. -->
+<main><h2>D'autres offres peuvent vous intéresser</h2><p>Technicien de maintenance</p></main>
+<div style="display: none"><h1>Offres partenaires</h1></div>
+<offer-card></offer-card>
+<script>
+  customElements.define("offer-card", class extends HTMLElement {
+    connectedCallback() {
+      this.attachShadow({ mode: "open" }).innerHTML = `
+        <style>p { margin: 0 }</style>
+        <h1>Technicien cybersécurité en apprentissage</h1>
+        <p>Missions : superviser le SIEM et durcir les serveurs Linux.</p>
+        <p>Votre profil : curieux et rigoureux. Contrat d'apprentissage. Postuler en ligne.</p>`;
+    }
+  });
+</script>
+</body>
+</html>
